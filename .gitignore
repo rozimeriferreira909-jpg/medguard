@@ -40,3 +40,4 @@ backend.log
 *.bak
 *.tmp
 node_modules/
+.vercel
