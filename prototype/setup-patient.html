@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>告诉我们你要照顾谁 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="padding: 32px 20px 80px; max-width: 520px; margin: 0 auto;">
+
+    <nav aria-label="返回" class="fade-in">
+      <a href="login.html" class="btn btn-ghost" style="margin-bottom: 24px; padding: 8px 12px; margin-left: -12px;">← 返回</a>
+    </nav>
+
+    <header class="fade-in">
+      <span class="seal-stamp">注册资料</span>
+      <h1 class="page-title" style="margin-top: 12px;">
+        完善<span class="accent">两步</span>资料<br/>就可以开始管药
+      </h1>
+      <p style="color: var(--ink-soft); margin-top: 12px;">先告诉我们你是谁，再告诉我们你照顾谁。</p>
+    </header>
+
+    <form id="patient-form" style="margin-top: 28px; display: flex; flex-direction: column; gap: 18px;" novalidate>
+
+      <!-- ==================== 第 1 步：你的信息 ==================== -->
+      <section class="card fade-in fade-in-2" style="display: flex; flex-direction: column; gap: 18px;" aria-labelledby="step-1-title">
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <h2 id="step-1-title" style="font-family: 'Noto Serif SC', serif; font-size: 17px; margin: 0;">
+            <span class="seal-stamp" style="font-size: 11px;">第 1 步</span>
+            <span style="margin-left: 8px;">你的信息</span>
+          </h2>
+        </div>
+
+        <!-- 用户昵称 -->
+        <div class="field">
+          <label class="field-label" for="user-nickname">你的称呼</label>
+          <input
+            type="text"
+            id="user-nickname"
+            name="user-nickname"
+            class="input"
+            placeholder="如：小王"
+            autocomplete="nickname"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <!-- 与患者关系 -->
+        <div class="field">
+          <span class="field-label">你和 ta 的关系</span>
+          <div role="radiogroup" aria-label="与患者关系" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px;">
+            <button type="button" class="option-btn relation-btn" data-r="儿子" role="radio" aria-checked="false">儿子</button>
+            <button type="button" class="option-btn relation-btn" data-r="女儿" role="radio" aria-checked="false">女儿</button>
+            <button type="button" class="option-btn relation-btn" data-r="儿媳" role="radio" aria-checked="false">儿媳</button>
+            <button type="button" class="option-btn relation-btn" data-r="女婿" role="radio" aria-checked="false">女婿</button>
+            <button type="button" class="option-btn relation-btn" data-r="孙辈" role="radio" aria-checked="false">孙辈</button>
+            <button type="button" class="option-btn relation-btn" data-r="其他" role="radio" aria-checked="false">其他</button>
+          </div>
+        </div>
+
+        <!-- 用户手机号（选填） -->
+        <div class="field">
+          <label class="field-label" for="user-phone">你的手机号 <span style="color: var(--ink-muted); font-weight: 400;">（选填，用于异常通知）</span></label>
+          <div style="display: flex; gap: 8px;">
+            <select id="user-country" name="user-country" class="select" aria-label="国家区号" style="max-width: 128px; flex-shrink: 0;"></select>
+            <input
+              type="tel"
+              id="user-phone"
+              name="user-phone"
+              class="input"
+              placeholder="138 0000 0000"
+              autocomplete="tel"
+              inputmode="tel"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第 2 步：你照顾谁 ==================== -->
+      <section class="card fade-in fade-in-3" style="display: flex; flex-direction: column; gap: 18px;" aria-labelledby="step-2-title">
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <h2 id="step-2-title" style="font-family: 'Noto Serif SC', serif; font-size: 17px; margin: 0;">
+            <span class="seal-stamp" style="font-size: 11px;">第 2 步</span>
+            <span style="margin-left: 8px;">你照顾谁</span>
+          </h2>
+        </div>
+
+      <!-- 姓名 -->
+      <div class="field">
+        <label class="field-label" for="name">妈妈 / 爸爸的称呼</label>
+        <input
+          type="text"
+          id="name"
+          name="patient-name"
+          class="input"
+          placeholder="如：王阿姨"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <!-- 年龄 & 性别 -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="field">
+          <label class="field-label" for="age">年龄</label>
+          <input
+            type="number"
+            id="age"
+            name="patient-age"
+            class="input"
+            placeholder="68"
+            min="30"
+            max="120"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <span class="field-label">性别</span>
+          <div role="radiogroup" aria-label="性别" style="display: flex; gap: 8px;">
+            <button type="button" class="option-btn gender-btn" data-gender="女" role="radio" aria-checked="false" style="flex: 1;">女</button>
+            <button type="button" class="option-btn gender-btn" data-gender="男" role="radio" aria-checked="false" style="flex: 1;">男</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 基础疾病（自由填写） -->
+      <div class="field">
+        <label class="field-label" for="diseases">基础疾病</label>
+        <p class="field-hint" style="min-height: 0; margin-bottom: 4px;">多个疾病用逗号分隔，例如：高血压、糖尿病、房颤</p>
+        <textarea
+          id="diseases"
+          name="diseases"
+          class="input"
+          rows="2"
+          placeholder="如：高血压、糖尿病、房颤"
+          autocomplete="off"
+          spellcheck="false"
+          style="resize: vertical; min-height: 64px; font-family: inherit;"
+          required
+        ></textarea>
+      </div>
+
+      <!-- 手机号 -->
+      <div class="field">
+        <label class="field-label" for="phone">妈妈的手机号</label>
+        <p class="field-hint" style="min-height: 0; margin-bottom: 4px;">用于发送用药提醒短信</p>
+        <div style="display: flex; gap: 8px;">
+          <select id="country" name="country" class="select" aria-label="国家区号" style="max-width: 128px; flex-shrink: 0;"></select>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            class="input"
+            placeholder="138 1234 5678"
+            autocomplete="tel"
+            inputmode="tel"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <p id="phone-hint" class="field-hint" aria-live="polite"></p>
+      </div>
+      </section>
+
+      <button type="submit" id="btn-save" class="btn btn-primary btn-lg btn-block" style="margin-top: 4px;">
+        保存并进入首页
+      </button>
+    </form>
+
+    <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+  </main>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const user = DB.getUser();
+    if (!user) window.location.href = "login.html";
+    const liveStatus = document.getElementById("live-status");
+
+    let selectedGender = null;
+    let selectedRelation = null;
+
+    // Country dropdowns (用户的 + 患者的)
+    const countrySelect = document.getElementById("country");
+    const userCountrySelect = document.getElementById("user-country");
+    COUNTRIES.forEach((c) => {
+      const opt1 = document.createElement("option");
+      opt1.value = c.code; opt1.textContent = `${c.flag} ${c.dial}`;
+      countrySelect.appendChild(opt1);
+      const opt2 = document.createElement("option");
+      opt2.value = c.code; opt2.textContent = `${c.flag} ${c.dial}`;
+      userCountrySelect.appendChild(opt2);
+    });
+
+    // 关系按钮
+    document.querySelectorAll(".relation-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRelation = btn.dataset.r;
+        document.querySelectorAll(".relation-btn").forEach(b => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-checked", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-checked", "true");
+      });
+    });
+
+    // Gender radios
+    document.querySelectorAll(".gender-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedGender = btn.dataset.gender;
+        document.querySelectorAll(".gender-btn").forEach(b => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-checked", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-checked", "true");
+      });
+    });
+
+    // 解析自由填写的疾病文本：支持中文逗号、英文逗号、顿号、分号、换行
+    function parseDiseases(text) {
+      return (text || "")
+        .split(/[,，、;；\n\r]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    // Phone validation
+    const phoneInput = document.getElementById("phone");
+    const phoneHint = document.getElementById("phone-hint");
+    function checkPhone() {
+      const cc = countrySelect.value;
+      const val = phoneInput.value.trim();
+      if (!val) {
+        phoneHint.textContent = "";
+        phoneHint.className = "field-hint";
+        return;
+      }
+      const result = validatePhone(cc, val);
+      if (result.valid) {
+        phoneHint.textContent = `${result.country.name}手机号格式正确`;
+        phoneHint.className = "field-hint is-valid";
+      } else {
+        phoneHint.textContent = result.error;
+        phoneHint.className = "field-hint is-error";
+      }
+    }
+    phoneInput.addEventListener("input", checkPhone);
+    countrySelect.addEventListener("change", checkPhone);
+
+    // Submit
+    document.getElementById("patient-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      // —— 第 1 步：你的信息 ——
+      const userNick = document.getElementById("user-nickname").value.trim();
+      if (!userNick) { liveStatus.textContent = "请填写你的称呼"; toast("请填写你的称呼"); document.getElementById("user-nickname").focus(); return; }
+      if (!selectedRelation) { toast("请选择你和 ta 的关系"); return; }
+
+      // 用户手机号选填，但填了就要校验
+      const userPhoneVal = document.getElementById("user-phone").value.trim();
+      let userPhoneData = null;
+      if (userPhoneVal) {
+        const r = validatePhone(userCountrySelect.value, userPhoneVal);
+        if (!r.valid) { toast("你的手机号格式不正确"); document.getElementById("user-phone").focus(); return; }
+        userPhoneData = { phone_country: userCountrySelect.value, phone: r.formatted, phone_e164: r.e164 };
+      }
+
+      // —— 第 2 步：你照顾谁 ——
+      const name = document.getElementById("name").value.trim();
+      const age = document.getElementById("age").value.trim();
+      if (!name) { liveStatus.textContent = "请填写妈妈/爸爸的称呼"; toast("请填写称呼"); document.getElementById("name").focus(); return; }
+      if (!age) { toast("请填写年龄"); document.getElementById("age").focus(); return; }
+      if (!selectedGender) { toast("请选择性别"); return; }
+      const diseaseList = parseDiseases(document.getElementById("diseases").value);
+      if (diseaseList.length === 0) { toast("请填写至少一项基础疾病"); document.getElementById("diseases").focus(); return; }
+
+      const cc = countrySelect.value;
+      const result = validatePhone(cc, phoneInput.value.trim());
+      if (!result.valid) { toast("请填写正确的妈妈手机号"); phoneInput.focus(); return; }
+
+      // —— 写回 user ——
+      const updatedUser = {
+        ...user,
+        nickname: userNick,
+        relation: selectedRelation,
+        ...(userPhoneData || {}),
+      };
+      DB.setUser(updatedUser);
+
+      // —— 写回 family + patient ——
+      const family = DB.getFamily() || {};
+      family.family_id = user.family_id;
+      family.patient = {
+        name,
+        age: parseInt(age, 10),
+        gender: selectedGender,
+        diseases: diseaseList,
+        phone_country: cc,
+        phone: result.formatted,
+        phone_e164: result.e164
+      };
+      family.meds = family.meds || [];
+      family.conflicts = family.conflicts || null;
+      family.members = family.members || [
+        { user_id: updatedUser.user_id, nickname: `${userNick} (你)`, role: selectedRelation, joined_at: "刚刚" }
+      ];
+      DB.setFamily(family);
+      liveStatus.textContent = "档案已保存，正在进入首页…";
+      toast("档案已保存");
+      setTimeout(() => { window.location.href = "index.html"; }, 700);
+    });
+
+    // Preset if data exists
+    (function preset() {
+      // 用户信息
+      if (user.nickname && user.nickname !== user.email?.split("@")[0]) {
+        document.getElementById("user-nickname").value = user.nickname;
+      }
+      if (user.relation) {
+        const rb = document.querySelector(`.relation-btn[data-r="${user.relation}"]`);
+        if (rb) rb.click();
+      }
+      if (user.phone) {
+        userCountrySelect.value = user.phone_country || "CN";
+        document.getElementById("user-phone").value = user.phone;
+      }
+
+      // 患者信息
+      const family = DB.getFamily();
+      if (family?.patient?.name) {
+        document.getElementById("name").value = family.patient.name;
+        document.getElementById("age").value = family.patient.age;
+        document.querySelectorAll(".gender-btn").forEach(b => {
+          if (b.dataset.gender === family.patient.gender) b.click();
+        });
+        document.getElementById("diseases").value = (family.patient.diseases || []).join("、");
+        countrySelect.value = family.patient.phone_country || "CN";
+        phoneInput.value = family.patient.phone || "";
+        checkPhone();
+      }
+    })();
+  </script>
+</body>
+</html>

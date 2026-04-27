@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>加入家庭 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="max-width: 480px; margin: 0 auto; padding: 32px 20px 80px;">
+
+    <header class="fade-in" style="text-align: center;">
+      <div aria-hidden="true" class="scan-mark" style="margin: 0 auto 14px;">JOIN</div>
+      <span class="seal-stamp">邀请</span>
+      <h1 class="page-title" style="margin-top: 12px; font-size: 28px;">
+        <span id="inviter-name" class="accent">家人</span><br/>
+        邀请你加入家庭
+      </h1>
+      <p style="color: var(--ink-soft); margin-top: 12px;">
+        一起照顾 <strong id="patient-name-ref">妈妈</strong> 的用药
+      </p>
+    </header>
+
+    <!-- 档案预览 -->
+    <section class="card fade-in fade-in-2" style="margin-top: 28px; padding: 22px; background: var(--paper-soft);" aria-labelledby="preview-title">
+      <h2 id="preview-title" style="font-family: 'Noto Serif SC', serif; font-size: 14px; color: var(--ink-muted); margin: 0 0 14px; text-transform: uppercase; letter-spacing: 0.1em;">
+        档案预览
+      </h2>
+      <div id="profile-preview">
+        <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 16px;">
+          <div aria-hidden="true" class="drug-chip" style="width: 48px; height: 48px;">档</div>
+          <div>
+            <div style="font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 18px;" id="preview-name">王阿姨</div>
+            <div style="color: var(--ink-muted); font-size: 13px;" class="num" id="preview-basic">女 · 68 岁</div>
+          </div>
+        </div>
+        <div id="preview-diseases" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <div>
+            <div style="color: var(--ink-muted); font-size: 11px;">正在用药</div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; margin-top: 2px;" class="num"><span id="meds-count">6</span> <span style="font-size: 12px; color: var(--ink-muted); font-weight: 400;">种</span></div>
+          </div>
+          <div>
+            <div style="color: var(--ink-muted); font-size: 11px;">当前风险</div>
+            <div style="font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700; margin-top: 2px; color: var(--severity-major);" class="num"><span id="risks-count">5</span> <span style="font-size: 12px; color: var(--ink-muted); font-weight: 400;">条</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 注册表单 -->
+    <form id="join-form" class="card fade-in fade-in-3" style="margin-top: 20px; display: flex; flex-direction: column; gap: 18px;" novalidate>
+
+      <h2 style="font-family: 'Noto Serif SC', serif; font-size: 17px; margin: 0;">告诉我们你是谁</h2>
+
+      <div class="field">
+        <span class="field-label">你的身份</span>
+        <div role="radiogroup" aria-label="你的身份" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" class="option-btn role-btn" data-r="子女" role="radio" aria-checked="false">子女</button>
+          <button type="button" class="option-btn role-btn" data-r="配偶" role="radio" aria-checked="false">配偶</button>
+          <button type="button" class="option-btn role-btn" data-r="兄弟姐妹" role="radio" aria-checked="false">兄弟姐妹</button>
+          <button type="button" class="option-btn role-btn" data-r="其他" role="radio" aria-checked="false">其他</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="email">你的邮箱</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="input"
+          placeholder="your@email.com"
+          autocomplete="email"
+          spellcheck="false"
+          inputmode="email"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="nickname">你怎么称呼?</label>
+        <input
+          type="text"
+          id="nickname"
+          name="nickname"
+          class="input"
+          placeholder="如：小李"
+          autocomplete="nickname"
+          spellcheck="false"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">
+        加入家庭
+      </button>
+
+      <p style="color: var(--ink-muted); font-size: 11px; text-align: center; margin: 0; line-height: 1.6;">
+        加入后你会看到妈妈的完整档案 · 用药记录 · 风险提示<br/>
+        和主账号同步 · 共同管理
+      </p>
+    </form>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const liveStatus = document.getElementById("live-status");
+    const params = new URLSearchParams(window.location.search);
+    const familyId = params.get("family");
+    const fromName = decodeURIComponent(params.get("from") || "家人");
+
+    document.getElementById("inviter-name").textContent = fromName;
+
+    // 展示档案（如果本地有 family 数据就用，否则用种子）
+    const existing = DB.getFamily();
+    const preview = (existing && existing.family_id === familyId) ? existing : SEED_FAMILY_DATA;
+
+    document.getElementById("preview-name").textContent = preview.patient.name;
+    document.getElementById("preview-basic").textContent = `${preview.patient.gender} · ${preview.patient.age} 岁`;
+    document.getElementById("patient-name-ref").textContent = preview.patient.name;
+
+    const diseasesEl = document.getElementById("preview-diseases");
+    (preview.patient.diseases || []).forEach(d => {
+      const tag = document.createElement("span");
+      tag.style.cssText = "padding: 3px 10px; background: var(--jade-tint); color: var(--jade-deep); border-radius: var(--r-full); font-size: 12px;";
+      tag.textContent = d;
+      diseasesEl.appendChild(tag);
+    });
+
+    document.getElementById("meds-count").textContent = (preview.meds || []).length;
+    document.getElementById("risks-count").textContent = (preview.conflicts?.conflicts || []).length || 5;
+
+    // Role radio
+    let selectedRole = null;
+    document.querySelectorAll(".role-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedRole = btn.dataset.r;
+        document.querySelectorAll(".role-btn").forEach(b => {
+          b.classList.remove("selected");
+          b.setAttribute("aria-checked", "false");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-checked", "true");
+      });
+    });
+
+    // Submit
+    document.getElementById("join-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const nickname = document.getElementById("nickname").value.trim();
+
+      if (!selectedRole) { toast("请选择身份"); return; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("请输入正确的邮箱"); return; }
+      if (!nickname) { toast("请填写你的称呼"); return; }
+
+      // 把当前用户绑到这个 family_id
+      DB.setUser({
+        user_id: "u_" + Math.random().toString(36).slice(2, 8),
+        email,
+        nickname,
+        role: selectedRole,
+        family_id: familyId || preview.family_id,
+        is_guest: false
+      });
+
+      // 确保 family 数据存在（新用户加入家庭时应该同步）
+      let family = DB.getFamily();
+      if (!family || family.family_id !== (familyId || preview.family_id)) {
+        // 使用种子数据作为该家庭内容
+        family = JSON.parse(JSON.stringify(SEED_FAMILY_DATA));
+        family.family_id = familyId || preview.family_id;
+      }
+      family.members = family.members || [];
+      // 加入自己
+      family.members.push({
+        user_id: "u_" + Math.random().toString(36).slice(2, 8),
+        nickname: nickname + ` (${selectedRole})`,
+        role: "子账号",
+        joined_at: "刚刚"
+      });
+      DB.setFamily(family);
+
+      liveStatus.textContent = "已加入家庭，正在跳转";
+      toast(`欢迎加入 ${preview.patient.name} 的家庭`);
+      setTimeout(() => { window.location.href = "index.html"; }, 1000);
+    });
+  </script>
+</body>
+</html>

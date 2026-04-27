@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>冲突详情 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="max-width: 640px; margin: 0 auto; padding: 24px 20px 80px;">
+
+    <nav aria-label="主导航" class="fade-in" style="display: flex; align-items: center; justify-content: space-between;">
+      <a href="conflicts.html" class="btn btn-ghost" style="padding: 8px 12px; margin-left: -12px;">← 返回扫描结果</a>
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 12px; font-size: 13px;">首页</a>
+    </nav>
+
+    <!-- 顶部严重度大色条 -->
+    <section class="fade-in" id="hero" aria-labelledby="hero-title" style="margin-top: 12px;"></section>
+
+    <!-- Tab 切换 -->
+    <div class="tabs fade-in fade-in-2" role="tablist" aria-label="版本切换" style="margin-top: 24px;">
+      <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="panel-consumer" id="tab-consumer">
+        家属版
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-professional" id="tab-professional">
+        医生版
+      </button>
+    </div>
+
+    <!-- 家属版 -->
+    <section id="panel-consumer" role="tabpanel" aria-labelledby="tab-consumer" class="fade-in fade-in-2" style="margin-top: 20px;">
+      <div class="card" style="padding: 24px;">
+        <h2 style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 12px; color: var(--clay);">
+          为什么有风险?
+        </h2>
+        <p id="consumer-mechanism" style="font-size: 15px; line-height: 1.8; margin: 0 0 24px;">--</p>
+
+        <h2 style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 12px; color: var(--jade);">
+          怎么办?
+        </h2>
+        <p id="consumer-management" style="font-size: 15px; line-height: 1.8; margin: 0;">--</p>
+      </div>
+    </section>
+
+    <!-- 医生版 -->
+    <section id="panel-professional" role="tabpanel" aria-labelledby="tab-professional" style="margin-top: 20px; display: none;">
+      <div class="card" style="padding: 24px; background: var(--paper-soft);">
+        <h2 style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 12px; color: var(--ink-soft);">机制</h2>
+        <p id="pro-mechanism" style="font-size: 14px; line-height: 1.8; margin: 0 0 20px; font-family: -apple-system, system-ui, sans-serif;">--</p>
+
+        <h2 style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 12px; color: var(--ink-soft);">临床建议</h2>
+        <p id="pro-management" style="font-size: 14px; line-height: 1.8; margin: 0; font-family: -apple-system, system-ui, sans-serif;">--</p>
+      </div>
+    </section>
+
+    <!-- 数据来源 -->
+    <footer style="margin-top: 24px; padding: 16px; border: 1px dashed var(--border); border-radius: var(--r-md); color: var(--ink-muted); font-size: 12px; text-align: center;">
+      数据来源：DrugBank v5.1 · 国家药监局 · 默沙东诊疗手册
+    </footer>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <style>
+    .hero-bar {
+      padding: 28px 24px;
+      border-radius: var(--r-xl);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+    }
+    .hero-bar::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 70%);
+    }
+    .hero-severe { background: linear-gradient(135deg, #991B1B 0%, #7F1D1D 100%); }
+    .hero-major { background: linear-gradient(135deg, #B5513B 0%, #8C3E2D 100%); }
+    .hero-moderate { background: linear-gradient(135deg, #C58940 0%, #A26B28 100%); }
+    .hero-minor { background: linear-gradient(135deg, #8A8679 0%, #6A675D 100%); }
+  </style>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const ctx = requirePatient();
+    if (!ctx) throw new Error("redirect");
+    const { user, family } = ctx;
+    const liveStatus = document.getElementById("live-status");
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const conflict = (family.conflicts?.conflicts || []).find(c => c.id === id) || family.conflicts?.conflicts?.[0];
+
+    if (!conflict) {
+      document.getElementById("main").innerHTML = `
+        <p style="text-align: center; padding: 48px 20px; color: var(--ink-muted);">
+          没有找到冲突详情
+        </p>
+        <a href="conflicts.html" class="btn btn-primary btn-block" style="max-width: 300px; margin: 0 auto;">返回扫描结果</a>
+      `;
+      throw new Error("no conflict");
+    }
+
+    // Hero bar
+    const sevKey = conflict.severity;
+    const sevCls = sevKey.toLowerCase();
+    const sevMeta = severityMeta(sevKey);
+    const typeLabel = { pairwise: "两两冲突", cumulative: "累加效应", metabolic: "代谢竞争" }[conflict.type] || conflict.type;
+
+    document.getElementById("hero").innerHTML = `
+      <div class="hero-bar hero-${sevCls}">
+        <div style="position: relative;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; opacity: 0.9;">
+            <span class="dot" style="background: #fff;"></span>
+            ${sevMeta.label} 级风险 · ${typeLabel}
+          </div>
+          <h1 id="hero-title" class="page-title" style="color: #fff; font-size: 28px; margin: 0 0 10px;">
+            ${conflict.drugs.join('<span style="opacity: 0.6; margin: 0 10px;">×</span>')}
+          </h1>
+          <p style="margin: 0; opacity: 0.95; font-size: 15px; line-height: 1.6;">${conflict.brief || conflict.mechanism}</p>
+        </div>
+      </div>
+    `;
+
+    // Content
+    document.getElementById("consumer-mechanism").textContent = conflict.consumer_version || conflict.mechanism;
+    document.getElementById("consumer-management").textContent = conflict.management;
+    document.getElementById("pro-mechanism").textContent = conflict.professional_version || conflict.mechanism;
+    document.getElementById("pro-management").textContent = conflict.management;
+
+    // Tabs
+    const tabConsumer = document.getElementById("tab-consumer");
+    const tabPro = document.getElementById("tab-professional");
+    const panelConsumer = document.getElementById("panel-consumer");
+    const panelPro = document.getElementById("panel-professional");
+
+    function switchTab(which) {
+      if (which === "consumer") {
+        tabConsumer.classList.add("active");
+        tabConsumer.setAttribute("aria-selected", "true");
+        tabPro.classList.remove("active");
+        tabPro.setAttribute("aria-selected", "false");
+        panelConsumer.style.display = "block";
+        panelPro.style.display = "none";
+      } else {
+        tabPro.classList.add("active");
+        tabPro.setAttribute("aria-selected", "true");
+        tabConsumer.classList.remove("active");
+        tabConsumer.setAttribute("aria-selected", "false");
+        panelPro.style.display = "block";
+        panelConsumer.style.display = "none";
+      }
+    }
+    tabConsumer.addEventListener("click", () => switchTab("consumer"));
+    tabPro.addEventListener("click", () => switchTab("professional"));
+
+    // Keyboard nav on tabs
+    [tabConsumer, tabPro].forEach((t, i, arr) => {
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = arr[(i + 1) % arr.length];
+          next.focus();
+          next.click();
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>

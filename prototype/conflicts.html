@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>用药风险扫描 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="max-width: 640px; margin: 0 auto; padding: 24px 20px 80px;">
+
+    <nav aria-label="返回" class="fade-in">
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 12px; margin-left: -12px;">← 返回首页</a>
+    </nav>
+
+    <header class="fade-in" style="margin-top: 8px;">
+      <span class="seal-stamp">风险扫描</span>
+      <h1 class="page-title" style="margin-top: 10px;">
+        妈妈用药<br/>相互作用 <span class="accent">检查</span>
+      </h1>
+      <p id="scan-summary" style="color: var(--ink-soft); margin-top: 12px;" class="num">正在准备扫描…</p>
+    </header>
+
+    <!-- Loading -->
+    <section id="loading" class="fade-in fade-in-2" style="margin-top: 28px; padding: 56px 20px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);">
+      <div aria-hidden="true" class="scan-mark">KG</div>
+      <p style="font-family: 'Noto Serif SC', serif; font-size: 17px; color: var(--jade); margin: 0;" id="loading-msg">
+        三层架构扫描中<span class="loading-dots"></span>
+      </p>
+      <ul style="list-style: none; padding: 0; margin: 24px 0 0; max-width: 320px; margin-left: auto; margin-right: auto; text-align: left;" id="progress-list">
+        <li data-step="1" style="padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md); margin-bottom: 8px; color: var(--ink-muted); font-size: 13px;">
+          <span class="step-ico">·</span> 药物规范化识别
+        </li>
+        <li data-step="2" style="padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md); margin-bottom: 8px; color: var(--ink-muted); font-size: 13px;">
+          <span class="step-ico">·</span> 知识图谱两两扫描
+        </li>
+        <li data-step="3" style="padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md); margin-bottom: 8px; color: var(--ink-muted); font-size: 13px;">
+          <span class="step-ico">·</span> RAG 机制检索
+        </li>
+        <li data-step="4" style="padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md); margin-bottom: 8px; color: var(--ink-muted); font-size: 13px;">
+          <span class="step-ico">·</span> 累加效应规则引擎
+        </li>
+        <li data-step="5" style="padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md); color: var(--ink-muted); font-size: 13px;">
+          <span class="step-ico">·</span> LLM 合成双版本输出
+        </li>
+      </ul>
+    </section>
+
+    <!-- Results -->
+    <section id="results" style="margin-top: 24px; display: none;" aria-label="冲突结果列表"></section>
+
+    <!-- 总结 -->
+    <aside id="overall" style="margin-top: 24px; display: none; padding: 20px; border-left: 3px solid var(--clay); background: var(--clay-tint); border-radius: var(--r-md); color: var(--clay-deep);">
+      <p style="margin: 0; font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 14px;">整体评估</p>
+      <p id="overall-text" style="margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink);"></p>
+    </aside>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <style>
+    .conflict-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+      touch-action: manipulation;
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+    .conflict-card:hover {
+      border-color: var(--jade-soft);
+      transform: translateY(-2px);
+    }
+    .conflict-card[data-sev="Severe"] { border-left: 4px solid var(--severity-severe); }
+    .conflict-card[data-sev="Major"] { border-left: 4px solid var(--severity-major); }
+    .conflict-card[data-sev="Moderate"] { border-left: 4px solid var(--severity-moderate); }
+    .conflict-card[data-sev="Minor"] { border-left: 4px solid var(--severity-minor); }
+
+    .type-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-family: 'Noto Serif SC', serif;
+      letter-spacing: 0.1em;
+      margin-left: 8px;
+    }
+
+    .loading-dots::after {
+      content: ''; animation: ld 1.5s infinite;
+    }
+    @keyframes ld {
+      0% { content: ''; } 25% { content: '·'; } 50% { content: '··'; } 75% { content: '···'; }
+    }
+
+    [data-step].active {
+      background: var(--jade-tint) !important;
+      color: var(--jade-deep) !important;
+    }
+    [data-step].active .step-ico { color: var(--jade); }
+    [data-step].done {
+      color: var(--ink-soft) !important;
+    }
+    [data-step].done .step-ico::before {
+      content: '✓';
+      color: var(--sage);
+    }
+  </style>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const ctx = requirePatient();
+    if (!ctx) throw new Error("redirect");
+    const { user, family } = ctx;
+    const liveStatus = document.getElementById("live-status");
+
+    (async function scan() {
+      const drugs = (family.meds || []).map(m => m.name);
+      if (drugs.length < 2) {
+        document.getElementById("loading").innerHTML = `
+          <p style="font-family: 'Noto Serif SC', serif; color: var(--ink-soft);">至少需要 2 种药才能扫描</p>
+          <a href="add-med.html" class="btn btn-primary" style="margin-top: 16px;">去加药</a>
+        `;
+        return;
+      }
+
+      document.getElementById("scan-summary").textContent = `扫描 ${drugs.length} 种药 · ${drugs.length * (drugs.length - 1) / 2} 对两两组合`;
+
+      // 如果已经扫描过，直接用
+      let result = family.conflicts;
+      if (!result) {
+        // 分步骤动画
+        const steps = document.querySelectorAll("[data-step]");
+        for (let i = 0; i < steps.length; i++) {
+          steps[i].classList.add("active");
+          document.getElementById("loading-msg").textContent = ["药物规范化识别中", "知识图谱扫描中", "RAG 检索机制说明", "规则引擎判定累加", "生成双版本输出"][i];
+          if (i === 2) {
+            // 第 3 步开始真正调用
+            result = await checkDrugConflicts(drugs);
+          } else {
+            await sleep(400);
+          }
+          steps[i].classList.remove("active");
+          steps[i].classList.add("done");
+        }
+
+        // 保存
+        family.conflicts = result;
+        DB.setFamily(family);
+      } else {
+        await sleep(300);
+      }
+
+      document.getElementById("loading").style.display = "none";
+      const results = document.getElementById("results");
+      results.style.display = "block";
+
+      const conflicts = (result.conflicts || []).slice().sort((a, b) => severityOrder(a.severity) - severityOrder(b.severity));
+
+      if (conflicts.length === 0) {
+        results.innerHTML = `
+          <div style="text-align: center; padding: 56px 20px; background: var(--jade-tint); border-radius: var(--r-lg);">
+            <div aria-hidden="true" class="scan-mark" style="margin: 0 auto 16px;">OK</div>
+            <h2 style="font-family: 'Noto Serif SC', serif; font-size: 20px; color: var(--jade-deep); margin: 0 0 8px;">未发现已知相互作用</h2>
+            <p style="color: var(--ink-soft); margin: 0;">当前用药可按医嘱正常使用</p>
+          </div>
+        `;
+        document.getElementById("scan-summary").textContent = `扫描 ${drugs.length} 种药 · 发现 0 条风险`;
+        liveStatus.textContent = "扫描完成，未发现冲突";
+        return;
+      }
+
+      document.getElementById("scan-summary").textContent = `扫描 ${drugs.length} 种药 · 发现 ${conflicts.length} 条风险`;
+
+      const typeLabel = { pairwise: "两两", cumulative: "累加", metabolic: "代谢" };
+
+      conflicts.forEach((c, idx) => {
+        // Store to sessionStorage by id for detail page
+        const card = document.createElement("a");
+        card.className = "conflict-card";
+        card.href = `detail.html?id=${c.id}`;
+        card.setAttribute("data-sev", c.severity);
+        card.setAttribute("role", "button");
+        const sev = severityMeta(c.severity);
+        card.setAttribute("aria-label", `查看 ${sev.label} 级 ${c.drugs.join(" 与 ")} 相互作用详情`);
+
+        const drugsLabel = c.drugs.join(" <span style='color:var(--ink-muted);'>×</span> ");
+
+        card.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <span class="sev-pill sev-${c.severity.toLowerCase()}">${sev.label}</span>
+            <span class="type-tag">${typeLabel[c.type] || c.type}</span>
+          </div>
+          <h3 style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 6px; font-weight: 700;">${drugsLabel}</h3>
+          <p style="color: var(--ink-soft); font-size: 14px; margin: 0; line-height: 1.6;">${c.brief || c.mechanism}</p>
+          <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+            <span style="color: var(--jade); font-size: 13px; font-weight: 500;">查看详情 →</span>
+          </div>
+        `;
+        results.appendChild(card);
+      });
+
+      // Overall
+      if (result.summary) {
+        document.getElementById("overall").style.display = "block";
+        document.getElementById("overall-text").textContent = result.summary;
+      }
+
+      liveStatus.textContent = `扫描完成，发现 ${conflicts.length} 条冲突`;
+    })();
+  </script>
+</body>
+</html>

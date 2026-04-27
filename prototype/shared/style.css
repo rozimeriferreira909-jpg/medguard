@@ -1,0 +1,1151 @@
+/* 用药守护 · 设计系统
+ * 美学: 温润中式手札 (Warm Clinical Letters)
+ * 遵循: Vercel Web Interface Guidelines
+ */
+
+/* ==========================================================
+   Font imports - Noto Serif SC (display) + Noto Sans SC (body)
+   ========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+/* ==========================================================
+   Design Tokens
+   ========================================================== */
+:root {
+  /* Paper tones — base */
+  --paper: #F7F3EA;
+  --paper-deep: #EEE7D5;
+  --paper-soft: #FBF8F1;
+  --ink: #1F2421;
+  --ink-soft: #4A524C;
+  --ink-muted: #8A8679;
+
+  /* Primary — deep jade (中药铺青) */
+  --jade: #174C4F;
+  --jade-deep: #0F3135;
+  --jade-soft: #2A6B6E;
+  --jade-tint: #D5E2E1;
+
+  /* Accent — warm terracotta (赭石) */
+  --clay: #B5513B;
+  --clay-deep: #8C3E2D;
+  --clay-soft: #D98570;
+  --clay-tint: #F4DDD4;
+
+  /* Semantic */
+  --ochre: #C58940;
+  --sage: #7A9475;
+
+  /* Severity */
+  --severity-severe: #7F1D1D;
+  --severity-major: #B5513B;
+  --severity-moderate: #C58940;
+  --severity-minor: #8A8679;
+
+  /* Surfaces */
+  --surface: #FFFFFF;
+  --surface-tinted: #FBF8F1;
+  --border: #E4DCC5;
+  --border-strong: #D1C6A8;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-full: 9999px;
+
+  /* Shadows — subtle paper lift */
+  --shadow-soft: 0 1px 2px rgba(31, 36, 33, 0.04), 0 2px 8px rgba(31, 36, 33, 0.06);
+  --shadow-lift: 0 4px 12px rgba(31, 36, 33, 0.08), 0 12px 40px rgba(31, 36, 33, 0.10);
+
+  /* Transition */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light;
+}
+
+/* ==========================================================
+   Base reset
+   ========================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-weight: 400;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Paper texture — subtle noise on background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(at 20% 10%, rgba(213, 226, 225, 0.25) 0px, transparent 50%),
+    radial-gradient(at 80% 90%, rgba(244, 221, 212, 0.20) 0px, transparent 50%);
+  opacity: 0.9;
+}
+
+main, header, footer, section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Typography */
+.font-display {
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================
+   Accessibility utilities
+   ========================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--jade);
+  color: var(--paper);
+  padding: 8px 16px;
+  z-index: 100;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================
+   Components
+   ========================================================== */
+
+/* --- Card --- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  transition: border-color 200ms var(--ease), transform 200ms var(--ease);
+}
+.card-interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-interactive:hover {
+  border-color: var(--jade-soft);
+}
+.card-interactive:active {
+  transform: scale(0.99);
+}
+
+/* --- Button --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: var(--r-md);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease), transform 120ms var(--ease);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--jade);
+  color: var(--paper-soft);
+  border-color: var(--jade);
+}
+.btn-primary:hover {
+  background: var(--jade-deep);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--jade);
+  border-color: var(--border-strong);
+}
+.btn-secondary:hover {
+  background: var(--paper-soft);
+  border-color: var(--jade-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: transparent;
+}
+.btn-ghost:hover {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.btn-clay {
+  background: var(--clay);
+  color: var(--paper-soft);
+  border-color: var(--clay);
+}
+.btn-clay:hover {
+  background: var(--clay-deep);
+}
+
+.btn-lg {
+  padding: 16px 28px;
+  font-size: 16px;
+  border-radius: var(--r-md);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* --- Form --- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+.field-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+  min-height: 18px;
+}
+.field-hint.is-valid { color: var(--sage); }
+.field-hint.is-error { color: var(--severity-major); }
+
+.input, .select, .textarea {
+  width: 100%;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  outline: none;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+  font-variant-numeric: tabular-nums;
+}
+.input::placeholder {
+  color: var(--ink-muted);
+}
+.input:hover, .select:hover, .textarea:hover {
+  border-color: var(--border-strong);
+}
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--jade);
+  background: var(--surface-tinted);
+}
+
+/* --- Option buttons (radio/checkbox) --- */
+.option-btn {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--r-md);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 180ms var(--ease);
+  touch-action: manipulation;
+}
+.option-btn:hover {
+  border-color: var(--jade-soft);
+  background: var(--paper-soft);
+}
+.option-btn.selected {
+  border-color: var(--jade);
+  background: var(--jade-tint);
+  color: var(--jade-deep);
+  font-weight: 500;
+}
+
+/* --- Severity Pills & Bars --- */
+.sev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sev-severe { background: var(--severity-severe); color: #fff; }
+.sev-major { background: var(--severity-major); color: #fff; }
+.sev-moderate { background: var(--severity-moderate); color: #fff; }
+.sev-minor { background: var(--severity-minor); color: #fff; }
+
+.sev-bar {
+  padding: 24px 20px;
+  border-radius: var(--r-lg);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.sev-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 50%);
+  pointer-events: none;
+}
+.sev-bar-severe { background: linear-gradient(135deg, #991B1B, #7F1D1D); }
+.sev-bar-major { background: linear-gradient(135deg, #B5513B, #8C3E2D); }
+.sev-bar-moderate { background: linear-gradient(135deg, #C58940, #A26B28); }
+.sev-bar-minor { background: linear-gradient(135deg, #8A8679, #6A675D); }
+
+/* --- Dot indicators --- */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  vertical-align: middle;
+}
+.dot-severe { background: var(--severity-severe); }
+.dot-major { background: var(--severity-major); }
+.dot-moderate { background: var(--severity-moderate); }
+.dot-minor { background: var(--severity-minor); }
+
+/* --- Toast --- */
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px 20px;
+  border-radius: var(--r-md);
+  z-index: 200;
+  opacity: 0;
+  font-size: 14px;
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+  box-shadow: var(--shadow-lift);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --- Modal --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 36, 33, 0.50);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+.modal-content {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  max-width: 440px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lift);
+}
+
+/* --- Phone frame (SMS preview) --- */
+.phone-frame {
+  background: #1a1f1b;
+  border-radius: 44px;
+  padding: 14px;
+  max-width: 300px;
+  margin: 0 auto;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  position: relative;
+}
+.phone-frame::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 20px;
+  background: #1a1f1b;
+  border-radius: 12px;
+  z-index: 2;
+}
+.phone-screen {
+  background: #f0ede5;
+  border-radius: 30px;
+  padding: 44px 16px 22px;
+  min-height: 360px;
+}
+.sms-bubble {
+  background: #fff;
+  border-radius: 16px 16px 16px 4px;
+  padding: 14px 16px;
+  max-width: 90%;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #1f2421;
+  border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+}
+
+/* --- Dashed upload zone --- */
+.upload-zone {
+  border: 2px dashed var(--border-strong);
+  background: var(--surface-tinted);
+  border-radius: var(--r-lg);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+  touch-action: manipulation;
+}
+.upload-zone:hover {
+  border-color: var(--jade);
+  background: var(--jade-tint);
+}
+
+/* --- Tabs --- */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.tab {
+  padding: 12px 20px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: all 180ms var(--ease);
+  font-family: inherit;
+  touch-action: manipulation;
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tab.active {
+  color: var(--jade);
+  border-bottom-color: var(--jade);
+  font-weight: 700;
+}
+
+/* --- Divider with text --- */
+.divider-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.divider-text::before, .divider-text::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* --- Page title with accent --- */
+.page-title {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 900;
+  font-size: clamp(24px, 5vw, 36px);
+  line-height: 1.15;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+.page-title .accent {
+  color: var(--clay);
+}
+
+/* --- Subtle entrance animation --- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fade-up 600ms var(--ease) both;
+}
+.fade-in-2 { animation-delay: 100ms; }
+.fade-in-3 { animation-delay: 200ms; }
+.fade-in-4 { animation-delay: 300ms; }
+
+/* --- Chinese seal-style corner stamp --- */
+.seal-stamp {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1.5px solid var(--clay);
+  color: var(--clay);
+  font-family: "Noto Serif SC", serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  border-radius: 2px;
+}
+
+/* --- Hide scrollbar --- */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* --- Link --- */
+a {
+  color: var(--jade);
+  text-decoration: none;
+  transition: color 180ms var(--ease);
+}
+a:hover { color: var(--clay); }
+
+/* Utility */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================
+   Brand Logo (用药守护)
+   ========================================================== */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border-radius: 22%;
+  box-shadow:
+    0 1px 2px rgba(31, 36, 33, 0.04),
+    0 4px 12px rgba(31, 123, 196, 0.10),
+    inset 0 0 0 1px rgba(31, 123, 196, 0.06);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.brand-logo svg { display: block; width: 100%; height: 100%; }
+
+.brand-logo--xs { width: 28px; height: 28px; border-radius: 7px; }
+.brand-logo--sm { width: 36px; height: 36px; border-radius: 9px; }
+.brand-logo--md { width: 56px; height: 56px; border-radius: 13px; }
+.brand-logo--lg { width: 88px; height: 88px; border-radius: 20px; }
+.brand-logo--xl { width: 128px; height: 128px; border-radius: 28px; }
+
+.brand-name {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.brand-tagline {
+  font-size: 13px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.scan-mark,
+.drug-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--jade-deep);
+  background: var(--jade-tint);
+  border: 1px solid rgba(18, 63, 66, 0.20);
+}
+
+.scan-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.drug-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+
+/* ==========================================================
+   2026 Visual Redesign — Family Medication Command Desk
+   A calmer, wider, clinical-but-warm interface for demo delivery.
+   ========================================================== */
+:root {
+  --paper: #F4EFE4;
+  --paper-deep: #E8DDC8;
+  --paper-soft: #FBF7EF;
+  --ink: #17201D;
+  --ink-soft: #46524D;
+  --ink-muted: #7B776D;
+  --jade: #123F42;
+  --jade-deep: #0A2D31;
+  --jade-soft: #2C6A69;
+  --jade-tint: #DCEBE6;
+  --clay: #A84A37;
+  --clay-deep: #783225;
+  --clay-soft: #C96B55;
+  --clay-tint: #F2DCD3;
+  --ochre: #B9812E;
+  --sage: #557B63;
+  --cobalt: #1F7BC4;
+  --surface: #FFFCF6;
+  --surface-tinted: #F8F2E8;
+  --border: #D9CEB9;
+  --border-strong: #BFB197;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+  --shadow-soft: 0 1px 0 rgba(23, 32, 29, 0.06), 0 10px 30px rgba(23, 32, 29, 0.06);
+  --shadow-lift: 0 20px 60px rgba(23, 32, 29, 0.13);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, rgba(18, 63, 66, 0.05) 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(180deg, rgba(18, 63, 66, 0.04) 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(120deg, #F7F1E6 0%, #F2E7D4 46%, #EAF1EA 100%);
+}
+
+body::before {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, rgba(168, 74, 55, 0.18) 0 6px, transparent 6px 100%) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(0deg, rgba(255, 252, 246, 0.5) 0 1px, transparent 1px 12px);
+  width: min(9px, 2vw);
+  right: auto;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 246, 0.62), rgba(255, 252, 246, 0) 28%),
+    linear-gradient(90deg, rgba(18, 63, 66, 0.05), transparent 22%, transparent 78%, rgba(168, 74, 55, 0.05));
+  z-index: 0;
+}
+
+main, header, footer, section, nav, aside, form {
+  position: relative;
+  z-index: 1;
+}
+
+main#main {
+  width: min(100%, 1120px) !important;
+  max-width: 1120px !important;
+}
+
+body:has(#login-form) main#main,
+body:has(#join-form) main#main {
+  width: min(100%, 980px) !important;
+}
+
+body:has(#login-form) main#main > div {
+  max-width: 980px !important;
+  display: grid;
+  grid-template-columns: minmax(320px, 1.08fr) minmax(320px, 0.92fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+body:has(#login-form) #login-form,
+body:has(#login-form) .divider-text,
+body:has(#login-form) #btn-guest,
+body:has(#login-form) main#main p:last-of-type {
+  grid-column: 2;
+}
+
+body:has(#login-form) header {
+  grid-column: 1;
+  margin-bottom: 0 !important;
+  padding: clamp(26px, 4vw, 42px);
+  border-radius: 10px;
+  color: var(--paper-soft);
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body:has(#login-form) header .brand-name,
+body:has(#login-form) header .page-title,
+body:has(#login-form) header p,
+body:has(#login-form) header div {
+  color: inherit !important;
+}
+
+body:has(#login-form) header .accent {
+  color: #F4B08F !important;
+}
+
+body:has(#login-form) header::after {
+  content: "KG + RAG + LLM";
+  margin-top: auto;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 252, 246, 0.48);
+}
+
+body:has(#join-form) main#main {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 0.82fr) minmax(360px, 1fr);
+  gap: 20px !important;
+  align-items: start;
+  padding: clamp(24px, 4vw, 48px) clamp(18px, 4vw, 44px) 96px !important;
+}
+
+body:has(#join-form) main#main > header,
+body:has(#join-form) main#main > section {
+  grid-column: 1;
+}
+
+body:has(#join-form) main#main > form {
+  grid-column: 2;
+}
+
+body:has(#patient-form) main#main,
+body:has(#med-form) main#main,
+body:has(#results) main#main,
+body:has(#hero) main#main,
+body:has(#members-list) main#main {
+  padding: clamp(24px, 4vw, 48px) clamp(18px, 4vw, 44px) 96px !important;
+}
+
+body:has(#patient-name) main#main {
+  display: grid !important;
+  grid-template-columns: minmax(300px, 0.86fr) minmax(360px, 1.14fr);
+  align-items: start;
+  gap: 18px !important;
+  padding-top: 28px !important;
+}
+
+body:has(#patient-name) main#main > section:first-child {
+  position: sticky !important;
+  top: 86px !important;
+  grid-row: 1 / span 2;
+  min-height: 420px;
+}
+
+body:has(#patient-name) main#main > section:not(:first-child) {
+  margin: 0 !important;
+}
+
+body:has(#patient-name) main#main > section:nth-child(2),
+body:has(#patient-name) main#main > section:nth-child(3) {
+  grid-column: 2;
+}
+
+body:has(#patient-name) main#main > section:nth-child(4),
+body:has(#patient-name) main#main > section:nth-child(5) {
+  grid-column: 1 / -1;
+}
+
+body:has(#med-form) main#main,
+body:has(#patient-form) main#main {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 0.72fr) minmax(380px, 1fr);
+  gap: 20px !important;
+  align-items: start;
+}
+
+body:has(#med-form) main#main > nav,
+body:has(#med-form) main#main > header,
+body:has(#patient-form) main#main > nav,
+body:has(#patient-form) main#main > header {
+  grid-column: 1;
+}
+
+body:has(#med-form) main#main > section,
+body:has(#patient-form) main#main > form {
+  grid-column: 2;
+}
+
+body:has(#med-form) main#main > .divider-text {
+  grid-column: 2;
+  margin: 4px 0 !important;
+}
+
+body:has(#results) main#main:not(:has(#med-form)),
+body:has(#hero) main#main,
+body:has(#members-list) main#main {
+  display: grid !important;
+  grid-template-columns: minmax(280px, 0.62fr) minmax(420px, 1fr);
+  gap: 20px !important;
+  align-items: start;
+}
+
+body:has(#results) main#main:not(:has(#med-form)) > nav,
+body:has(#results) main#main:not(:has(#med-form)) > header,
+body:has(#hero) main#main > nav,
+body:has(#hero) main#main > #hero,
+body:has(#members-list) main#main > nav,
+body:has(#members-list) main#main > header {
+  grid-column: 1;
+}
+
+body:has(#results) main#main:not(:has(#med-form)) > #loading,
+body:has(#results) main#main:not(:has(#med-form)) > #results,
+body:has(#results) main#main:not(:has(#med-form)) > #overall,
+body:has(#results) main#main:not(:has(#med-form)) > #actions,
+body:has(#results) main#main:not(:has(#med-form)) > #btn-confirm,
+body:has(#hero) main#main > .tabs,
+body:has(#hero) main#main > #panel-consumer,
+body:has(#hero) main#main > #panel-professional,
+body:has(#hero) main#main > footer,
+body:has(#hero) main#main > div:last-of-type,
+body:has(#members-list) main#main > section {
+  grid-column: 2;
+}
+
+.card,
+.modal-content,
+.upload-zone,
+.hero-bar,
+.sev-bar,
+.conflict-card,
+.recog-card {
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-soft);
+}
+
+.card {
+  background:
+    linear-gradient(180deg, rgba(255, 252, 246, 0.96), rgba(250, 244, 234, 0.96)) !important;
+  border: 1px solid rgba(90, 76, 52, 0.20) !important;
+  padding: clamp(18px, 2.4vw, 28px) !important;
+}
+
+.card:hover {
+  border-color: rgba(18, 63, 66, 0.32) !important;
+}
+
+.btn {
+  min-height: 44px;
+  border-radius: 8px !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--jade-soft), var(--jade)) !important;
+  border-color: var(--jade-deep) !important;
+}
+
+.btn-secondary {
+  background: rgba(255, 252, 246, 0.88) !important;
+  border-color: rgba(18, 63, 66, 0.24) !important;
+  color: var(--jade-deep) !important;
+}
+
+.btn-clay {
+  background: linear-gradient(180deg, var(--clay-soft), var(--clay)) !important;
+  border-color: var(--clay-deep) !important;
+}
+
+.btn-ghost {
+  color: var(--ink-soft) !important;
+}
+
+.btn-ghost:hover {
+  background: rgba(18, 63, 66, 0.08) !important;
+}
+
+.input, .select, .textarea {
+  min-height: 48px;
+  border-radius: 8px !important;
+  background: rgba(255, 252, 246, 0.86) !important;
+  border-color: rgba(90, 76, 52, 0.26) !important;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  box-shadow: 0 0 0 4px rgba(31, 123, 196, 0.12);
+}
+
+.option-btn {
+  min-height: 42px;
+  border-radius: 8px !important;
+  background: rgba(255, 252, 246, 0.8) !important;
+  border-color: rgba(90, 76, 52, 0.24) !important;
+}
+
+.option-btn.selected {
+  background: var(--jade) !important;
+  border-color: var(--jade-deep) !important;
+  color: var(--paper-soft) !important;
+}
+
+.page-title {
+  font-size: clamp(34px, 5.6vw, 64px) !important;
+  line-height: 0.98;
+  letter-spacing: 0 !important;
+}
+
+body:has(#patient-name) .page-title,
+body:has(#hero-title) .page-title {
+  font-size: clamp(34px, 4vw, 52px) !important;
+}
+
+.seal-stamp {
+  border: 0 !important;
+  background: var(--ink) !important;
+  color: var(--paper-soft) !important;
+  border-radius: 4px !important;
+  letter-spacing: 0.12em !important;
+  padding: 5px 9px !important;
+}
+
+.divider-text {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.upload-zone {
+  border: 1.5px dashed rgba(18, 63, 66, 0.32) !important;
+  background:
+    linear-gradient(135deg, rgba(220, 235, 230, 0.82), rgba(255, 252, 246, 0.92)) !important;
+  padding: clamp(34px, 6vw, 72px) 24px !important;
+}
+
+.tabs {
+  background: rgba(255, 252, 246, 0.72);
+  border: 1px solid rgba(90, 76, 52, 0.20) !important;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.tab {
+  flex: 1;
+  border-radius: 6px;
+  border-bottom: 0 !important;
+}
+
+.tab.active {
+  background: var(--jade) !important;
+  color: var(--paper-soft) !important;
+}
+
+.sev-pill {
+  border-radius: 6px !important;
+  font-weight: 800;
+}
+
+.brand-logo {
+  border-radius: 10px !important;
+}
+
+body > header {
+  background: rgba(244, 239, 228, 0.78) !important;
+  box-shadow: 0 1px 0 rgba(90, 76, 52, 0.12);
+}
+
+body > header > div {
+  max-width: 1120px !important;
+}
+
+body:has(#patient-name) main#main > section:first-child,
+body:has(#login-form) header,
+body:has(#hero) #hero .hero-bar {
+  background:
+    linear-gradient(135deg, rgba(18, 63, 66, 0.97), rgba(10, 45, 49, 0.97)) !important;
+}
+
+body:has(#patient-name) main#main > section:first-child::before,
+body:has(#hero) #hero .hero-bar::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(255, 252, 246, 0.22);
+  border-radius: 8px;
+  pointer-events: none;
+  background: none !important;
+}
+
+body:has(#patient-name) main#main > section:first-child::after {
+  content: "MEDICATION SAFETY";
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  color: rgba(255, 252, 246, 0.28);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+.conflict-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 252, 246, 0.94) !important;
+}
+
+.conflict-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 70px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(18, 63, 66, 0.05));
+  pointer-events: none;
+}
+
+.recog-card {
+  background: rgba(255, 252, 246, 0.95) !important;
+}
+
+.toast {
+  border-radius: 8px !important;
+}
+
+.modal-content {
+  border: 1px solid rgba(255, 252, 246, 0.36);
+}
+
+@media (max-width: 860px) {
+  main#main,
+  body:has(#login-form) main#main > div,
+  body:has(#join-form) main#main,
+  body:has(#patient-name) main#main,
+  body:has(#med-form) main#main,
+  body:has(#patient-form) main#main,
+  body:has(#results) main#main:not(:has(#med-form)),
+  body:has(#hero) main#main,
+  body:has(#members-list) main#main {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 640px !important;
+    padding: 22px 18px 88px !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+  }
+
+  body:has(#login-form) #login-form,
+  body:has(#login-form) .divider-text,
+  body:has(#login-form) #btn-guest,
+  body:has(#login-form) main#main p:last-of-type,
+  body:has(#login-form) main#main > div > *,
+  body:has(#join-form) main#main > * {
+    grid-column: auto !important;
+  }
+
+  body:has(#login-form) header {
+    min-height: auto;
+  }
+
+  body:has(#patient-name) main#main > section:first-child {
+    position: relative !important;
+    top: auto !important;
+    min-height: auto;
+  }
+
+  .page-title {
+    font-size: clamp(32px, 12vw, 46px) !important;
+  }
+
+  body:has(#med-form) main#main > section,
+  body:has(#patient-form) main#main > form,
+  body:has(#results) main#main:not(:has(#med-form)) > *,
+  body:has(#hero) main#main > *,
+  body:has(#members-list) main#main > * {
+    grid-column: auto !important;
+  }
+
+  [role="group"],
+  [role="radiogroup"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .btn {
+    white-space: normal;
+  }
+
+  body:has(#hero) main#main > div:last-of-type,
+  #actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .page-title {
+    line-height: 1.05;
+  }
+}

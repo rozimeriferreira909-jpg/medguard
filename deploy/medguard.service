@@ -1,0 +1,19 @@
+[Unit]
+Description=用药守护 后端 (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/medguard/backend
+EnvironmentFile=/home/medguard/backend/.env
+ExecStart=/home/medguard/backend/.venv/bin/python server.py
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:/var/log/medguard.log
+StandardError=append:/var/log/medguard.log
+# 安全加固
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

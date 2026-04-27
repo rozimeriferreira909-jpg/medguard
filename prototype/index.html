@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>妈妈的用药看板 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <!-- Header -->
+  <header style="position: sticky; top: 0; background: rgba(247, 243, 234, 0.88); backdrop-filter: saturate(180%) blur(8px); -webkit-backdrop-filter: saturate(180%) blur(8px); z-index: 40; border-bottom: 1px solid var(--border);">
+    <div style="max-width: 640px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span class="brand-logo brand-logo--sm" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="ixShield" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#7CC8F8"/><stop offset="100%" stop-color="#1F7BC4"/>
+              </linearGradient>
+              <linearGradient id="ixPill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3FBF8E"/><stop offset="100%" stop-color="#2E9F6E"/>
+              </linearGradient>
+              <clipPath id="ixClip"><rect x="40" y="20" width="20" height="60" rx="10" ry="10"/></clipPath>
+            </defs>
+            <path d="M50 7 L84 19 C85 19 86 20 86 22 L86 52 C86 73 71 87 51 93 C50.5 93 49.5 93 49 93 C29 87 14 73 14 52 L14 22 C14 20 15 19 16 19 Z" fill="url(#ixShield)" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+            <g transform="rotate(-25 50 50)">
+              <rect x="40" y="20" width="20" height="60" rx="10" ry="10" fill="white"/>
+              <rect x="40" y="50" width="20" height="30" fill="url(#ixPill)" clip-path="url(#ixClip)"/>
+              <rect x="40" y="20" width="20" height="60" rx="10" ry="10" fill="none" stroke="#1F7BC4" stroke-width="1.6"/>
+              <line x1="40" y1="50" x2="60" y2="50" stroke="#1F7BC4" stroke-width="1.2"/>
+            </g>
+            <circle cx="78" cy="76" r="13" fill="#3AA56F" stroke="white" stroke-width="3"/>
+            <line x1="71.5" y1="76" x2="84.5" y2="76" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+            <line x1="78" y1="69.5" x2="78" y2="82.5" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name" style="font-size: 16px;">用药守护</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 4px;">
+        <a href="invite.html" class="btn btn-ghost" style="padding: 8px 14px; font-size: 13px;">
+          邀请家人
+        </a>
+        <button type="button" id="btn-logout" class="btn btn-ghost" style="padding: 8px 14px; font-size: 13px; color: var(--ink-muted);" aria-label="退出登录">
+          退出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" style="max-width: 640px; margin: 0 auto; padding: 24px 20px 80px; display: flex; flex-direction: column; gap: 20px;">
+
+    <!-- Patient hero -->
+    <section class="fade-in" aria-label="患者档案" style="background: linear-gradient(135deg, var(--jade) 0%, var(--jade-deep) 100%); color: var(--paper); border-radius: var(--r-xl); padding: 28px 24px; position: relative; overflow: hidden;">
+      <div aria-hidden="true" style="position: absolute; top: -40px; right: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(181, 81, 59, 0.25), transparent 60%);"></div>
+      <div aria-hidden="true" style="position: absolute; bottom: -60px; left: -20px; width: 160px; height: 160px; background: radial-gradient(circle, rgba(213, 226, 225, 0.15), transparent 60%);"></div>
+
+      <div style="position: relative;">
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--jade-tint); margin-bottom: 6px;">
+          正在照顾
+        </div>
+        <h1 class="page-title" style="color: var(--paper); font-size: 32px;" id="patient-name">--</h1>
+        <p style="margin: 6px 0 18px; color: var(--jade-tint); font-size: 14px;" id="patient-sub" class="num">-- · --</p>
+        <div id="patient-diseases" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px;"></div>
+        <button type="button" id="btn-greet" class="btn" style="background: rgba(255,255,255,0.15); color: var(--paper); border-color: rgba(255,255,255,0.2); width: 100%;">
+          一键问候妈妈
+        </button>
+      </div>
+    </section>
+
+    <!-- SMS reminder -->
+    <section class="card fade-in fade-in-2" aria-labelledby="sms-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px;">
+        <h2 id="sms-title" style="font-family: 'Noto Serif SC', serif; font-size: 18px; margin: 0;">
+          短信提醒
+        </h2>
+        <span style="color: var(--ink-muted); font-size: 13px;" class="num" id="sms-phone">--</span>
+      </div>
+      <p style="color: var(--ink-soft); font-size: 14px; margin: 0 0 14px; padding: 10px 14px; background: var(--paper-soft); border-radius: var(--r-md);" id="next-send-info">
+        下次发送：今天 18:30
+      </p>
+      <button type="button" id="btn-test-sms" class="btn btn-clay btn-block">
+        立即发送测试短信
+      </button>
+    </section>
+
+    <!-- Today schedule -->
+    <section class="card fade-in fade-in-2" aria-labelledby="today-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px;">
+        <h2 id="today-title" style="font-family: 'Noto Serif SC', serif; font-size: 18px; margin: 0;">
+          今日用药
+        </h2>
+        <span style="color: var(--ink-muted); font-size: 13px;" class="num" id="today-count">--</span>
+      </div>
+      <ul id="today-schedule" role="list" style="list-style: none; padding: 0; margin: 0;"></ul>
+    </section>
+
+    <!-- Risks -->
+    <section class="card fade-in fade-in-3" aria-labelledby="risk-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px;">
+        <h2 id="risk-title" style="font-family: 'Noto Serif SC', serif; font-size: 18px; margin: 0;">
+          用药风险
+        </h2>
+      </div>
+      <div id="risk-summary"></div>
+    </section>
+
+    <!-- Medicine box -->
+    <section class="card fade-in fade-in-3" aria-labelledby="med-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px;">
+        <h2 id="med-title" style="font-family: 'Noto Serif SC', serif; font-size: 18px; margin: 0;">
+          家庭药箱
+        </h2>
+        <a href="add-med.html" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px;">+ 加新药</a>
+      </div>
+      <ul id="med-list" role="list" style="list-style: none; padding: 0; margin: 0;"></ul>
+    </section>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const ctx = requirePatient();
+    if (!ctx) throw new Error("redirect");
+    const { user, family } = ctx;
+    const p = family.patient;
+
+    // 退出登录
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      if (confirm("退出登录将清除当前演示数据，确定吗？")) {
+        DB.reset();
+        window.location.href = "login.html";
+      }
+    });
+
+    // Patient info
+    document.getElementById("patient-name").textContent = p.name;
+    document.getElementById("patient-sub").textContent = `${p.gender} · ${p.age} 岁`;
+
+    const diseasesEl = document.getElementById("patient-diseases");
+    (p.diseases || []).forEach(d => {
+      const tag = document.createElement("span");
+      tag.style.cssText = "padding: 3px 10px; background: rgba(255,255,255,0.15); border-radius: var(--r-full); font-size: 12px;";
+      tag.textContent = d;
+      diseasesEl.appendChild(tag);
+    });
+
+    const country = COUNTRIES.find(c => c.code === p.phone_country) || COUNTRIES[0];
+    document.getElementById("sms-phone").textContent = `${country.flag} ${country.dial} ${formatPhoneMasked(p.phone, p.phone_country)}`;
+
+    // Next send time (find nearest future med time)
+    (function nextSend() {
+      const meds = family.meds || [];
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const timesSet = new Set();
+      meds.forEach(m => (m.time || []).forEach(t => timesSet.add(t)));
+      const times = Array.from(timesSet).sort();
+      const next = times.find(t => {
+        const [h, m] = t.split(":").map(Number);
+        return h * 60 + m > nowMins;
+      }) || (times[0] ? `明天 ${times[0]}` : "未设置");
+      document.getElementById("next-send-info").textContent = `下次发送：${next.includes("明天") ? next : "今天 " + next}`;
+    })();
+
+    // Today schedule
+    (function renderSchedule() {
+      const meds = family.meds || [];
+      const timeGroup = {};
+      meds.forEach(m => (m.time || []).forEach(t => {
+        (timeGroup[t] = timeGroup[t] || []).push(m.name);
+      }));
+      const times = Object.keys(timeGroup).sort();
+      const list = document.getElementById("today-schedule");
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+      if (times.length === 0) {
+        list.innerHTML = `<li style="padding: 12px 0; color: var(--ink-muted); font-size: 14px;">还没设置用药时间，<a href="add-med.html">先去录药</a></li>`;
+        document.getElementById("today-count").textContent = "0 次";
+        return;
+      }
+
+      times.forEach((t, i) => {
+        const past = t < nowHHMM;
+        const li = document.createElement("li");
+        li.style.cssText = `display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; ${i < times.length - 1 ? 'border-bottom: 1px solid var(--border);' : ''}`;
+        li.innerHTML = `
+          <div class="num" style="color: ${past ? 'var(--ink-muted)' : 'var(--jade)'}; font-weight: 700; font-size: 15px; min-width: 48px;">${t}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 14px; line-height: 1.5;">${timeGroup[t].join(" · ")}</div>
+            <div style="font-size: 12px; color: ${past ? 'var(--sage)' : 'var(--ochre)'}; margin-top: 2px;">
+              ${past ? "短信已送达 " + t : "待发送"}
+            </div>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      document.getElementById("today-count").textContent = `${times.length} 次`;
+    })();
+
+    // Risks
+    (function renderRisks() {
+      const conflicts = family.conflicts;
+      const el = document.getElementById("risk-summary");
+      if (!conflicts || !conflicts.conflicts || conflicts.conflicts.length === 0) {
+        el.innerHTML = `
+          <p style="color: var(--ink-muted); font-size: 14px; margin: 0 0 14px;">还没扫描过相互作用</p>
+          <a href="conflicts.html" class="btn btn-secondary btn-block">立即扫描</a>
+        `;
+        return;
+      }
+      const count = { Severe: 0, Major: 0, Moderate: 0, Minor: 0 };
+      conflicts.conflicts.forEach(c => count[c.severity] = (count[c.severity] || 0) + 1);
+      const pills = [];
+      ["Severe", "Major", "Moderate", "Minor"].forEach(k => {
+        if (count[k]) {
+          const m = severityMeta(k);
+          pills.push(`<span class="sev-pill sev-${k.toLowerCase()}">${m.label} × ${count[k]}</span>`);
+        }
+      });
+      el.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">${pills.join("")}</div>
+        <a href="conflicts.html" class="btn btn-clay btn-block">查看全部冲突 →</a>
+      `;
+    })();
+
+    // Medicine list
+    (function renderMeds() {
+      const meds = family.meds || [];
+      const list = document.getElementById("med-list");
+      if (meds.length === 0) {
+        list.innerHTML = `<li style="padding: 12px 0; color: var(--ink-muted); font-size: 14px;">药箱空空，点右上 <a href="add-med.html">加新药</a> 开始录入。</li>`;
+        return;
+      }
+      meds.forEach((m, i) => {
+        const days = m.days_left;
+        let badge;
+        if (days <= 3) badge = `<span class="num" style="color: var(--severity-major); font-size: 12px;"><span class="dot dot-major"></span> 剩 ${days} 天 · 待续方</span>`;
+        else if (days <= 7) badge = `<span class="num" style="color: var(--severity-moderate); font-size: 12px;"><span class="dot dot-moderate"></span> 剩 ${days} 天</span>`;
+        else badge = `<span class="num" style="color: var(--sage); font-size: 12px;"><span class="dot" style="background: var(--sage);"></span> 剩 ${days} 天</span>`;
+
+        const li = document.createElement("li");
+        li.style.cssText = `display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; ${i < meds.length - 1 ? 'border-bottom: 1px solid var(--border);' : ''}`;
+        li.innerHTML = `
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 500; font-size: 14px; line-height: 1.4;">${m.name} <span class="num" style="color: var(--ink-muted);">${m.dose || ""}</span></div>
+            <div style="color: var(--ink-muted); font-size: 12px; margin-top: 2px;">${m.frequency || ""}</div>
+          </div>
+          <div style="white-space: nowrap;">${badge}</div>
+        `;
+        list.appendChild(li);
+      });
+    })();
+
+    // One-tap greet
+    document.getElementById("btn-greet").addEventListener("click", () => {
+      showModal(`
+        <div style="padding: 28px; text-align: center;">
+          <div aria-hidden="true" class="scan-mark" style="margin: 0 auto 12px;">CALL</div>
+          <h3 style="font-family: 'Noto Serif SC', serif; font-size: 20px; margin: 0 0 8px;">问候 ${p.name}</h3>
+          <p style="color: var(--ink-soft); font-size: 14px; margin: 0 0 20px;">
+            演示模式 · 真实版本会直接拨号<br/>或发送预置微信
+          </p>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeModal()">好的</button>
+        </div>
+      `);
+    });
+
+    // Test SMS
+    document.getElementById("btn-test-sms").addEventListener("click", () => {
+      if (!p.phone_e164) { toast("请先补全妈妈手机号"); return; }
+      const meds = (family.meds || []).filter(m => m.time && m.time.length);
+      const firstMed = meds[0] || { name: "替米沙坦", dose: "40mg" };
+      const body = `妈，该吃药啦\n${firstMed.name} ${firstMed.dose || ""}\n—— ${user.nickname}`;
+
+      const isMobile = /iPhone|Android|Mobile/i.test(navigator.userAgent);
+      if (isMobile) {
+        if (confirm(`即将调起手机短信 App 发送到 ${p.phone_e164}\n\n${body}\n\n继续？`)) {
+          window.location.href = `sms:${p.phone_e164}?body=${encodeURIComponent(body)}`;
+        }
+      } else {
+        showSmsPreview(p.phone_e164, body, user.nickname, p.name);
+      }
+    });
+
+    function showSmsPreview(phone, body, sender, receiverName) {
+      showModal(`
+        <div style="padding: 24px;">
+          <h3 style="font-family: 'Noto Serif SC', serif; font-size: 18px; text-align: center; margin: 0 0 4px;">模拟 ${receiverName} 手机收到的短信</h3>
+          <p style="text-align: center; color: var(--ink-muted); font-size: 12px; margin: 0 0 20px;">演示模式</p>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div style="text-align: center; color: #94908a; font-size: 11px; margin-bottom: 10px; font-family: -apple-system, system-ui, sans-serif;">短信 · 刚刚</div>
+              <div style="color: #94908a; font-size: 11px; margin-bottom: 12px; text-align: center; font-family: -apple-system, system-ui, sans-serif;" class="num">${phone}</div>
+              <div class="sms-bubble" style="white-space: pre-line;">${body}</div>
+            </div>
+          </div>
+          <p style="text-align: center; color: var(--ink-muted); font-size: 12px; margin: 18px 0 20px; line-height: 1.6;">
+            演示模式，未真实发送<br/>
+            真实版本：一期用户手机调起短信 App<br/>二期接企业短信网关自动发
+          </p>
+          <button type="button" class="btn btn-primary btn-block" onclick="closeModal()">知道了</button>
+        </div>
+      `);
+    }
+
+    function showModal(html) {
+      const bd = document.createElement("div");
+      bd.className = "modal-backdrop";
+      bd.onclick = (e) => { if (e.target === bd) closeModal(); };
+      bd.innerHTML = `<div class="modal-content">${html}</div>`;
+      bd.id = "modal";
+      document.body.appendChild(bd);
+    }
+    function closeModal() { document.getElementById("modal")?.remove(); }
+    window.closeModal = closeModal;
+  </script>
+</body>
+</html>

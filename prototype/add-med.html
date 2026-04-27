@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>给妈妈加新药 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="max-width: 640px; margin: 0 auto; padding: 24px 20px 80px;">
+
+    <nav aria-label="返回" class="fade-in">
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 12px; margin-left: -12px;">← 返回</a>
+    </nav>
+
+    <header class="fade-in" style="margin-top: 8px;">
+      <span class="seal-stamp">录药</span>
+      <h1 class="page-title" style="margin-top: 10px;">
+        给妈妈<br/>加新<span class="accent">药</span>
+      </h1>
+      <p style="color: var(--ink-soft); margin-top: 12px;">拍一张药盒照片，系统自动识别；也可以手动输入。</p>
+    </header>
+
+    <!-- 拍照区 -->
+    <section class="card fade-in fade-in-2" style="margin-top: 24px;" aria-labelledby="photo-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px;">
+        <h2 id="photo-title" style="font-family: 'Noto Serif SC', serif; font-size: 17px; margin: 0;">
+          拍照识别
+          <span class="seal-stamp" style="margin-left: 6px; font-size: 10px;">推荐</span>
+        </h2>
+      </div>
+      <label for="photo-input" class="upload-zone" style="display: block;">
+        <div aria-hidden="true" class="scan-mark">OCR</div>
+        <div style="font-weight: 500; color: var(--jade); margin-bottom: 4px;">拍药盒 · 上传图片</div>
+        <div style="color: var(--ink-muted); font-size: 13px;">支持多药一次拍 · 自动识别药名和剂量</div>
+        <input
+          type="file"
+          id="photo-input"
+          accept="image/*"
+          capture="environment"
+          class="sr-only"
+          aria-label="上传药盒照片"
+        />
+      </label>
+    </section>
+
+    <!-- 分隔 -->
+    <div class="divider-text fade-in fade-in-3" style="margin: 28px 0;">或手动输入</div>
+
+    <!-- 手动输入区 -->
+    <section class="card fade-in fade-in-3" aria-labelledby="manual-title">
+      <h2 id="manual-title" class="sr-only">手动输入药品</h2>
+
+      <form id="med-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="drug-name">药品名称</label>
+          <input
+            type="text"
+            id="drug-name"
+            name="drug-name"
+            class="input"
+            placeholder="如：替米沙坦"
+            autocomplete="off"
+            spellcheck="false"
+            list="drug-suggestions"
+          />
+          <datalist id="drug-suggestions"></datalist>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;">
+          <div class="field">
+            <label class="field-label" for="dose">剂量</label>
+            <input
+              type="text"
+              id="dose"
+              name="dose"
+              class="input"
+              placeholder="如：40mg"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="frequency">频次</label>
+            <select id="frequency" name="frequency" class="select">
+              <option value="每日 1 次">每日 1 次</option>
+              <option value="每日 2 次">每日 2 次</option>
+              <option value="每日 3 次">每日 3 次</option>
+              <option value="每晚 1 次">每晚 1 次</option>
+              <option value="每周 1 次">每周 1 次</option>
+              <option value="需要时">需要时</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 14px;">
+          <span class="field-label">服用时间</span>
+          <div role="group" aria-label="服用时间" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <button type="button" class="option-btn time-btn" data-t="08:00" aria-pressed="false">早 08:00</button>
+            <button type="button" class="option-btn time-btn" data-t="12:30" aria-pressed="false">午 12:30</button>
+            <button type="button" class="option-btn time-btn" data-t="18:30" aria-pressed="false">晚 18:30</button>
+            <button type="button" class="option-btn time-btn" data-t="22:00" aria-pressed="false">睡前 22:00</button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-add" class="btn btn-primary btn-block" style="margin-top: 18px;">
+          + 加入药箱
+        </button>
+      </form>
+    </section>
+
+    <!-- 已录入列表 -->
+    <section class="card fade-in fade-in-4" id="added-section" style="margin-top: 20px; display: none;" aria-labelledby="added-title">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px;">
+        <h2 id="added-title" style="font-family: 'Noto Serif SC', serif; font-size: 17px; margin: 0;">
+          已录入 <span class="num" id="added-count">0</span> 种药
+        </h2>
+        <span style="color: var(--ink-muted); font-size: 12px;">点击可删除</span>
+      </div>
+      <ul id="added-list" role="list" style="list-style: none; padding: 0; margin: 0;"></ul>
+
+      <button type="button" id="btn-scan" class="btn btn-clay btn-lg btn-block" style="margin-top: 20px;">
+        扫描相互作用
+      </button>
+    </section>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const ctx = requirePatient();
+    if (!ctx) throw new Error("redirect");
+    const { user, family } = ctx;
+    const liveStatus = document.getElementById("live-status");
+
+    // Autocomplete
+    const datalist = document.getElementById("drug-suggestions");
+    COMMON_DRUGS.forEach(d => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      datalist.appendChild(opt);
+    });
+
+    // Time buttons
+    const selectedTimes = new Set();
+    document.querySelectorAll(".time-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.t;
+        if (selectedTimes.has(t)) {
+          selectedTimes.delete(t);
+          btn.classList.remove("selected");
+          btn.setAttribute("aria-pressed", "false");
+        } else {
+          selectedTimes.add(t);
+          btn.classList.add("selected");
+          btn.setAttribute("aria-pressed", "true");
+        }
+      });
+    });
+
+    // Render existing meds
+    function renderAdded() {
+      const meds = family.meds || [];
+      const section = document.getElementById("added-section");
+      const list = document.getElementById("added-list");
+      const count = document.getElementById("added-count");
+
+      if (meds.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+      count.textContent = meds.length;
+      list.innerHTML = "";
+      meds.forEach((m, i) => {
+        const li = document.createElement("li");
+        li.style.cssText = `display: flex; align-items: center; justify-content: space-between; padding: 10px 0; gap: 12px; ${i < meds.length - 1 ? 'border-bottom: 1px solid var(--border);' : ''}`;
+        li.innerHTML = `
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 500; font-size: 14px;">${m.name} <span class="num" style="color: var(--ink-muted);">${m.dose || ""}</span></div>
+            <div style="color: var(--ink-muted); font-size: 12px; margin-top: 2px;">${m.frequency || ""} ${m.time && m.time.length ? "· " + m.time.join(" / ") : ""}</div>
+          </div>
+        `;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-ghost";
+        removeBtn.setAttribute("aria-label", `删除 ${m.name}`);
+        removeBtn.style.cssText = "padding: 6px 10px; font-size: 12px; color: var(--severity-major);";
+        removeBtn.textContent = "删除";
+        removeBtn.onclick = () => {
+          if (confirm(`确定从药箱删除 ${m.name}？`)) {
+            family.meds.splice(i, 1);
+            family.conflicts = null; // 药变了，清冲突结果
+            DB.setFamily(family);
+            renderAdded();
+            toast(`已删除 ${m.name}`);
+          }
+        };
+        li.appendChild(removeBtn);
+        list.appendChild(li);
+      });
+    }
+
+    renderAdded();
+
+    // Add med
+    document.getElementById("med-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("drug-name").value.trim();
+      const dose = document.getElementById("dose").value.trim();
+      const freq = document.getElementById("frequency").value;
+      if (!name) { toast("请输入药品名称"); document.getElementById("drug-name").focus(); return; }
+
+      family.meds = family.meds || [];
+      family.meds.push({
+        name,
+        dose,
+        frequency: freq,
+        time: Array.from(selectedTimes).sort(),
+        days_left: Math.floor(Math.random() * 25) + 5
+      });
+      family.conflicts = null; // 药变了，重扫
+      DB.setFamily(family);
+
+      // Reset form
+      document.getElementById("drug-name").value = "";
+      document.getElementById("dose").value = "";
+      document.getElementById("frequency").selectedIndex = 0;
+      document.querySelectorAll(".time-btn.selected").forEach(b => {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+      });
+      selectedTimes.clear();
+
+      toast(`已加入 ${name}`);
+      liveStatus.textContent = `已加入 ${name} 到药箱`;
+      renderAdded();
+      document.getElementById("drug-name").focus();
+    });
+
+    // Photo upload
+    document.getElementById("photo-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      toast("已上传，正在识别…");
+      liveStatus.textContent = "正在识别药品";
+      // 存到 sessionStorage 传给 confirm 页
+      const reader = new FileReader();
+      reader.onload = () => {
+        sessionStorage.setItem("cm_uploaded_photo", reader.result);
+        window.location.href = "confirm-med.html";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Scan
+    document.getElementById("btn-scan").addEventListener("click", () => {
+      window.location.href = "conflicts.html";
+    });
+  </script>
+</body>
+</html>

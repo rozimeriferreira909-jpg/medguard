@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EA" />
+  <title>邀请家人一起管 · 用药守护</title>
+  <link rel="stylesheet" href="shared/style.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到主内容</a>
+
+  <main id="main" style="max-width: 520px; margin: 0 auto; padding: 24px 20px 80px;">
+
+    <nav aria-label="返回" class="fade-in">
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 12px; margin-left: -12px;">← 返回</a>
+    </nav>
+
+    <header class="fade-in" style="margin-top: 8px;">
+      <span class="seal-stamp">邀请</span>
+      <h1 class="page-title" style="margin-top: 10px;">
+        邀请家人<br/>一起<span class="accent">管妈妈</span>
+      </h1>
+      <p style="color: var(--ink-soft); margin-top: 12px; line-height: 1.75;">
+        让弟弟、姐姐、老公一起照顾妈妈的用药，<br/>多个人一起分担就不会漏。
+      </p>
+    </header>
+
+    <!-- 插画式卡片 -->
+    <section class="card fade-in fade-in-2" style="margin-top: 28px; padding: 36px 28px; text-align: center; background: linear-gradient(180deg, var(--jade-tint) 0%, var(--paper-soft) 80%); border: none;">
+      <div aria-hidden="true" class="scan-mark" style="margin: 0 auto 14px;">FAM</div>
+      <p style="font-family: 'Noto Serif SC', serif; font-size: 16px; color: var(--jade-deep); margin: 0 0 6px; line-height: 1.7;">
+        家人加入后，将共享<br/>同一份妈妈档案和药箱
+      </p>
+      <p style="font-size: 12px; color: var(--ink-muted); margin-top: 10px;">
+        用药风险、服药记录、续方提醒 · 所有人同步看到
+      </p>
+    </section>
+
+    <!-- 分享按钮 -->
+    <section style="margin-top: 24px;" class="fade-in fade-in-2">
+      <button type="button" id="btn-share" class="btn btn-primary btn-lg btn-block">
+        复制链接 · 发给家人
+      </button>
+      <p style="text-align: center; color: var(--ink-muted); font-size: 12px; margin-top: 12px;">
+        点击后自动复制邀请链接，粘贴到微信即可
+      </p>
+    </section>
+
+    <!-- 家庭成员列表 -->
+    <section class="card fade-in fade-in-3" style="margin-top: 24px;" aria-labelledby="members-title">
+      <h2 id="members-title" style="font-family: 'Noto Serif SC', serif; font-size: 16px; margin: 0 0 14px;">
+        已加入的家庭成员
+      </h2>
+      <ul id="members-list" role="list" style="list-style: none; padding: 0; margin: 0;"></ul>
+    </section>
+
+  </main>
+
+  <div aria-live="polite" aria-atomic="true" id="live-status" class="sr-only"></div>
+
+  <script src="shared/demo-data.js"></script>
+  <script src="shared/app.js"></script>
+  <script>
+    const ctx = requirePatient();
+    if (!ctx) throw new Error("redirect");
+    const { user, family } = ctx;
+    const liveStatus = document.getElementById("live-status");
+
+    // Render members
+    function renderMembers() {
+      const list = document.getElementById("members-list");
+      const members = family.members || [];
+      list.innerHTML = "";
+      members.forEach((m, i) => {
+        const li = document.createElement("li");
+        li.style.cssText = `display: flex; align-items: center; gap: 14px; padding: 12px 0; ${i < members.length - 1 ? 'border-bottom: 1px solid var(--border);' : ''}`;
+        const isMain = m.role === "主账号";
+        li.innerHTML = `
+          <div aria-hidden="true" style="width: 38px; height: 38px; background: ${isMain ? 'var(--jade)' : 'var(--ochre)'}; color: var(--paper); border-radius: var(--r-full); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
+            ${m.nickname.trim().charAt(0)}
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 500; font-size: 14px;">${m.nickname}</div>
+            <div style="color: var(--ink-muted); font-size: 12px; margin-top: 2px;">${isMain ? '主账号' : '加入于 ' + m.joined_at}</div>
+          </div>
+          ${!isMain ? `<button type="button" class="btn btn-ghost" style="padding: 4px 8px; color: var(--severity-major); font-size: 12px;" aria-label="移除 ${m.nickname}" data-idx="${i}">移除</button>` : ""}
+        `;
+        list.appendChild(li);
+      });
+
+      // Remove handlers
+      list.querySelectorAll("button[data-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.idx);
+          if (confirm(`从家庭中移除 ${family.members[idx].nickname}？`)) {
+            family.members.splice(idx, 1);
+            DB.setFamily(family);
+            renderMembers();
+            toast("已移除");
+          }
+        });
+      });
+    }
+
+    renderMembers();
+
+    // Share button
+    document.getElementById("btn-share").addEventListener("click", async () => {
+      const url = buildInviteUrl(family.family_id, user.nickname);
+      const ok = await copyToClipboard(url);
+      if (ok) {
+        liveStatus.textContent = "邀请链接已复制到剪贴板";
+        // 展示成功 overlay
+        showShareSuccess();
+      } else {
+        toast("复制失败，请手动复制");
+      }
+    });
+
+    function showShareSuccess() {
+      const bd = document.createElement("div");
+      bd.className = "modal-backdrop";
+      bd.id = "share-modal";
+      bd.onclick = (e) => { if (e.target === bd) bd.remove(); };
+      bd.innerHTML = `
+        <div class="modal-content" style="padding: 32px 28px; text-align: center; max-width: 380px;">
+          <div aria-hidden="true" class="scan-mark" style="margin: 0 auto 14px;">OK</div>
+          <h3 style="font-family: 'Noto Serif SC', serif; font-size: 20px; margin: 0 0 10px;">邀请链接已复制</h3>
+          <p style="color: var(--ink-soft); line-height: 1.7; margin: 0 0 24px;">
+            打开微信 → 找到要邀请的家人<br/>
+            → 长按输入框 → 粘贴 → 发送
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('share-modal').remove()">好的</button>
+            <button type="button" class="btn btn-primary" id="copy-again">再次复制</button>
+          </div>
+          <p style="color: var(--ink-muted); font-size: 11px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+            家人点击链接 · 注册账号 · 自动加入同一家庭<br/>
+            共享妈妈档案、药箱、风险提示
+          </p>
+        </div>
+      `;
+      document.body.appendChild(bd);
+      bd.querySelector("#copy-again").addEventListener("click", async () => {
+        const url = buildInviteUrl(family.family_id, user.nickname);
+        await copyToClipboard(url);
+        toast("已再次复制");
+      });
+    }
+
+    // 可选：演示"已收到邀请"—— 添加一个 demo 成员
+    if (family.members.length === 1 && new URLSearchParams(window.location.search).get("demo") === "add") {
+      family.members.push({
+        user_id: "u_demo_sibling",
+        nickname: "小李 (弟弟)",
+        role: "子账号",
+        joined_at: "刚刚"
+      });
+      DB.setFamily(family);
+      renderMembers();
+      toast("小李已通过邀请加入");
+    }
+  </script>
+</body>
+</html>
